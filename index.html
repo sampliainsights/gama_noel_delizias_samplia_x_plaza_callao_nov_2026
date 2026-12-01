@@ -1313,6 +1313,9 @@
       color: var(--ink-2);
       max-width: 24ch;
     }
+    .bm-var { font-weight: 700; }
+    .bm-pos { color: #1E7A3C; }
+    .bm-neg { color: #C8202F; }
     .kpi-delta {
       display: block;
       margin-top: var(--s-1);
@@ -2815,6 +2818,14 @@
     }
     .cta-btn--ghost { background: transparent; color: var(--ink); border-color: var(--ink); }
     .cta-btn:active { transform: scale(.97); }
+    .cta-btn svg { transition: transform 200ms var(--ease-out); animation: cta-arrow-nudge 1.6s ease-in-out infinite; }
+    .cta-btn:hover svg { animation: none; transform: translateX(4px); filter: drop-shadow(0 0 4px currentColor); }
+    .cta-btn--ghost svg { animation: none; }
+    @keyframes cta-arrow-nudge {
+      0%, 60%, 100% { transform: translateX(0); filter: none; }
+      30% { transform: translateX(4px); filter: drop-shadow(0 0 4px currentColor); }
+    }
+    @media (prefers-reduced-motion: reduce) { .cta-btn svg { animation: none; } }
     .cta-btn:disabled { opacity: .55; cursor: progress; }
     .cta-btn:focus-visible { outline: 2px solid var(--violet-ink); outline-offset: 2px; }
     @media (hover: hover) and (pointer: fine) {
@@ -3374,15 +3385,17 @@
             <div class="kpi-cell">
               <span class="kpi-num num" id="kpiVal1">—</span>
               <span class="kpi-cap" id="kpiCap1">valoración media del sabor</span>
+              <span class="kpi-delta num" id="kpiBench1" hidden></span>
             </div>
             <div class="kpi-cell">
               <span class="kpi-num num" id="kpiVal2">—</span>
               <span class="kpi-cap" id="kpiCap2">compradores potenciales</span>
+              <span class="kpi-delta num" id="kpiBench2" hidden></span>
             </div>
             <div class="kpi-cell">
               <span class="kpi-num num" id="kpiVal3">—</span>
               <span class="kpi-cap" id="kpiCap3">NPS</span>
-              <span class="kpi-delta num" id="kpiDelta3" hidden></span>
+              <span class="kpi-delta num" id="kpiBench3" hidden></span>
             </div>
           </div>
 
@@ -3990,7 +4003,7 @@
     <span class="logotype logotype--band">
           <span class="logotype-brand"><img class="logo-img" src="data:image/png;base64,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" alt="Samplia" width="279" height="80"></span><span class="logotype-rule"></span><span class="logotype-title">Insights</span><span class="logotype-year">Informe de campaña</span>
         </span>
-    <div class="pdf-head-t"><b id="pdfHeadTitle">Gama Noel Delizias</b><span id="pdfHeadSub"></span></div>
+    <div class="pdf-head-t"><b id="pdfHeadTitle">Noel Gama Delizias</b><span id="pdfHeadSub"></span></div>
     <div class="pdf-head-r"><b>Samplia Insights</b><span id="pdfHeadRight"></span></div>
   </div>
   <div class="pdf-wait" id="pdfWait" role="status" aria-live="polite" hidden>
@@ -4530,7 +4543,9 @@
         const twoCol = w >= 520;
         const colGap = 24;
         const blockW = twoCol ? (w - colGap) / 2 : w;
-        const blockCols = Math.max(10, Math.floor((blockW + gap) / step));
+        // Grouped (filtered) views use smaller squares than the "all" view.
+        const groupedStep = (sq * 0.45) + gap;
+        const blockCols = Math.max(10, Math.floor((blockW + gap) / groupedStep));
         const bSq = (blockW - (blockCols - 1) * gap) / blockCols;
         const bStep = bSq + gap;
 
@@ -4544,7 +4559,7 @@
 
           rowGroups.forEach((grp, colPos) => {
             const gIdx = rowIdx + colPos;
-            const color = DATA.palette[gIdx % DATA.palette.length];
+            const color = (mode === 'role' && /^indecis[oa]s?\b/i.test(grp.name)) ? 'var(--neutral-data)' : DATA.palette[gIdx % DATA.palette.length];
             const baseX = twoCol ? colPos * (blockW + colGap) : 0;
             const share = fmt((grp.count / Math.max(1, total)) * 100, 1);
             const approxCount = Math.round(grp.count * unitWeight);
@@ -7220,7 +7235,7 @@
       { k: '35-54', t: '35-54', test: a => a >= 35 && a <= 54 },
       { k: '55+', t: '55+', test: a => a >= 55 }
     ];
-    const GEN_LABEL = { 0: 'Femenino', 1: 'Masculino', 2: 'Sin declarar' };
+    const GEN_LABEL = { 0: 'Femenino', 1: 'Masculino', 2: 'No binario' };
 
     const STORE = { rows: [], state: 'loading', src: '', err: '', missing: [], hasId: false, sc: {}, ord: {}, multi: false, products: [], filterProducts: [] };
     /* prod: null = todos; si no, el texto exacto de la opción seleccionada. */
@@ -7575,6 +7590,22 @@
       return a.base ? a : null;
     }
     const isCP = r => buyGroupOf(r) === BUY_GROUPS[0];
+    /* «Sí, lo compraré»: respuestas y base de la vista; null si la pregunta no trae esa opción. */
+    function yesBuyStats(rows) {
+      if (qType('buy') === 'num') return null;
+      const a = analyze('buy', rows);
+      const yes = a.base ? a.list.find(r => /^s[ií],?\s+lo\s+comprar/i.test(r.label)) : null;
+      return yes ? { label: yes.label, n: yes.value, base: a.base, pct: pct(yes.value, a.base) } : null;
+    }
+    const BENCH = { taste: 8.2, buyYes: 68, npsMean: 8.3 };
+    /* «Benchmark: ref · variación» (pp para porcentajes, puntos para notas). */
+    function benchTxt(cur, ref, kind) {
+      const isPct = kind === 'pct';
+      const d = cur - ref;
+      const dTxt = isPct ? `${d > 0 ? '+' : d < 0 ? '−' : ''}${fmt(Math.abs(d), 0)} pp` : `${d > 0 ? '+' : d < 0 ? '−' : ''}${fmt(Math.abs(d), 1)}`;
+      const cls = Math.abs(d) < (isPct ? .5 : .05) ? '' : d > 0 ? ' bm-pos' : ' bm-neg';
+      return `Benchmark: ${isPct ? fmt(ref, 0) + NB + '%' : fmt(ref, 1)} · <b class="bm-var${cls}">${dTxt}</b>`;
+    }
 
     /* NPS sobre los % redondeados que se muestran (suman 100), para que la
        cifra cuadre siempre con la tarjeta y con el KPI. */
@@ -7671,7 +7702,7 @@
       if (!n) { ds.empty = true; return ds; }
 
       C.figMap = { 'FIG. 01': 'FIG. 01', '§AGE': 'FIG. 02A', 'FIG. 02B': 'FIG. 02B', 'FIG. 02A': 'FIG. 03A', 'FIG. 08B': 'FIG. 06', 'FIG. 08A': 'FIG. 09' };
-      ds.npsColors = { det: 'var(--vermilion)', pro: 'var(--violet)' };
+      ds.npsColors = { det: 'var(--violet)', pro: 'var(--vermilion)' };
 
       /* 01 · Matriz: un cuadrado por encuestado, por edad, género o compra. */
       const ageGroups = BANDS.map(t => ({ name: t, count: rows.filter(r => bandOfAge(r.age) === t).length })).filter(g => g.count);
@@ -7716,7 +7747,7 @@
       Object.assign(C, {
         stackTitle: Q.know.t, stackCat: 'Respuestas',
         stackDesc: 'Barra 100 % apilada: ' + ds.sampleFunction.map(x => `${x.name} ${x.value} %`).join(', ') + '.',
-        cap02a: `Base: ${fmt(kn.base)} respuestas (barra 100 %).`
+        cap02a: `Barra 100 %.`
       });
 
       /* 06 · Importancia de los factores (minigauges con media y moda). */
@@ -7734,7 +7765,7 @@
         const baseMax = gs.length ? Math.max(...gs.map(x => x.n)) : 0;
         Object.assign(C, {
           likertItem: 'Factor',
-          cap08b: `Importancia media de cada factor en escala de ${isc.lo} a ${isc.hi}; la línea negra marca la moda. Base: hasta ${fmt(baseMax)} respuestas por factor; la tabla incluye el % de notas altas (${hiTxt}).`
+          cap08b: `Importancia media de cada factor en escala de ${isc.lo} a ${isc.hi}; la línea negra marca la moda. La tabla incluye el % de notas altas (${hiTxt}).`
             + (missingItems.length ? ` Sin columna en la hoja: ${missingItems.map(t => '«' + t + '»').join(', ')}.` : ''),
           likertScale: `Escala de ${isc.lo} a ${isc.hi} · ${isc.hi} = máxima importancia`
         });
@@ -7760,13 +7791,15 @@
       }
 
       /* 10 · Tabla por segmento (género × tramo de edad) con CSV. */
-      const cpAll = cpStats(rows), cpTotal = cpAll ? cpAll.topPct : 0;
+      const cpAll = cpStats(rows), yesAll = yesBuyStats(rows);
+      const cpTotal = yesAll ? yesAll.pct : (cpAll ? cpAll.topPct : 0);
       const recNum = !!(ns && ns.st.n);
       ds.markets = [];
       [0, 1].forEach(g => BANDS.forEach(band => {
         const seg = rows.filter(r => r.g === g && bandOfAge(r.age) === band);
         if (seg.length < 3) return;
-        const k2 = analyze('know', seg), x = cpStats(seg), y = recNum ? npsStats(seg) : analyze('rec', seg);
+        const k2 = analyze('know', seg), x0 = cpStats(seg), yb = yesAll ? yesBuyStats(seg) : null;
+        const x = yesAll ? { topPct: yb ? yb.pct : 0 } : x0, y = recNum ? npsStats(seg) : analyze('rec', seg);
         const t2 = tasteNum ? analyze('taste', seg) : null;
         const trend = t2 && t2.base ? t2.st.hist.map(c => Number(pct(c, t2.base).toFixed(1))) : [0, 0];
         ds.markets.push({
@@ -7809,7 +7842,8 @@
       if (!nEl) return;
       const rows = viewRows();
       const cp = rows.length ? cpStats(rows) : null;
-      const n = cp ? cp.top : null;
+      const yes = rows.length ? yesBuyStats(rows) : null;
+      const n = yes ? yes.n : (cp ? cp.top : null);
       const lead = document.getElementById('cta-lead'), noun = document.getElementById('cta-noun'), note = document.getElementById('cta-note');
       const selectedResponse = FILT.prod === null ? '' : `«${FILT.prod}»`;
       nEl.hidden = n === 0;
@@ -7854,21 +7888,32 @@
       const kpis = [
         { v: ok ? fmt(n) : '—', c: ok ? `encuestados${FILT.prod !== null ? ' que respondieron ' + FILT.prod + ' en degustación' : ''}${isFiltered() ? ` (de ${fmt(STORE.rows.length)} en total)` : ''}` : 'encuestados' },
         tasteKpi,
-        { v: cp ? pf(cp.topPct) : '—', c: cp ? `compradores potenciales: lo incluirían en su próxima compra (${fmt(cp.top)} de ${fmt(cp.base)})` : 'compradores potenciales' },
+        (() => {
+          /* Cifra de «Sí, lo compraré» si la pregunta de compra la trae; si no, el total de respuestas positivas. */
+          const yes = ok ? yesBuyStats(rows) : null;
+          if (yes) return { v: pf(yes.pct), c: `compradores potenciales: «${yes.label}» (${fmt(yes.n)} de ${fmt(yes.base)})`, b: benchTxt(yes.pct, BENCH.buyYes, 'pct') };
+          return { v: cp ? pf(cp.topPct) : '—', c: cp ? `compradores potenciales: lo incluirían en su próxima compra (${fmt(cp.top)} de ${fmt(cp.base)})` : 'compradores potenciales', b: cp ? benchTxt(cp.topPct, BENCH.buyYes, 'pct') : '' };
+        })(),
         ns && ns.st.n
-          ? { v: sgn(ns.nps) || '0', c: ns.sc.hi === 10 ? `NPS: % promotores (${rng(ns.gr.top)}) − % detractores (${rng(ns.gr.low)})` : 'índice neto de recomendación (notas altas − bajas)' }
+          ? { v: sgn(ns.nps) || '0', c: ns.sc.hi === 10 ? `NPS: % promotores (${rng(ns.gr.top)}) − % detractores (${rng(ns.gr.low)})` : 'índice neto de recomendación (notas altas − bajas)',
+              b: ns.sc.hi === 10 && Number.isFinite(ns.st.mean) ? `Nota media ${df(ns.st.mean, 1)} · ${benchTxt(ns.st.mean, BENCH.npsMean, 'pt')}` : '' }
           : (ra && ra.base && ra.type === 'ord' ? { v: pf(ra.topPct), c: 'lo recomendaría a un amigo o familiar' } : { v: '—', c: 'NPS' })
       ];
       kpis.forEach((k, i) => {
         const v = document.getElementById('kpiVal' + i);
         if (v) { v.removeAttribute('data-countup'); v.textContent = k.v; v.setAttribute('aria-label', k.v); }
         setText('kpiCap' + i, k.c);
+        const bm = document.getElementById('kpiBench' + i);
+        if (bm) {
+          const txt = i === 1 ? (ta && ta.type === 'num' ? benchTxt(ta.mean, BENCH.taste, 'pt') : '') : (k.b || '');
+          bm.innerHTML = txt; bm.hidden = !txt;
+        }
       });
 
       /* Estado de los filtros en la portada y en el panel. */
       const bits = filterBits();
       let status = '';
-      if (STORE.state === 'loading') status = 'Cargando las respuestas de la hoja…';
+      if (STORE.state === 'loading') status = 'Cargando las respuestas de la fuente de datos…';
       else if (STORE.state === 'error') status = 'No se ha podido leer la hoja publicada.';
       else status = bits.length ? 'Filtro activo · ' + bits.join(' · ') + ` · ${fmt(n)} de ${fmt(STORE.rows.length)} encuestados` : `${fmt(STORE.rows.length)} respuestas cargadas · sin filtros`;
       setText('filterStatus', status);
@@ -7942,7 +7987,7 @@
         if (stage) stage.classList.add('rot-bars-stage--rating');
         renderFigureCaption(capId, {
           fig,
-          caption: `Reparto de notas (${a.sc.lo} a ${a.sc.hi}) y media de ${df(a.mean, 2)}. Base: ${fmt(a.base)} respuestas.`,
+          caption: `Reparto de notas (${a.sc.lo} a ${a.sc.hi}) y media de ${df(a.mean, 2)}.`,
           cols: [{ label: 'Nota', num: false }, { label: 'Respuestas', num: true }, { label: '% del total', num: true }],
           rows: labels.map((l, i) => [l, fmt(a.st.hist[i]), `${vals[i]} %`])
         });
@@ -7957,13 +8002,15 @@
         else if (a.type === 'yesno') color = YES_RE.test(r.label) ? 'var(--violet)' : 'var(--neutral-data)';
         else if (hl !== null) color = r.label === hl ? 'var(--violet)' : 'var(--neutral-data)';
         else color = i === 0 ? 'var(--violet)' : 'var(--violet-tint)';
+        if (/^(no tengo una opini[oó]n formada|no lo s[eé]\b|indecis[oa]s?\b)/i.test(r.label)) color = 'var(--neutral-data)';
+        if (opts.colorFor) color = opts.colorFor(r.label) || color;
         return { label: r.label, value: r.value, pct: shares[i], color, dim: hl !== null && r.label !== hl, pick: hl !== null && r.label === hl };
       });
       api = renderHBars(host, items, { ariaLabel: Q[k].t, note: opts.note || (a.multi ? 'Respuesta múltiple: cada persona puede marcar varios productos, así que los porcentajes suman más de 100.' : '') });
       renderFigureCaption(capId, {
         fig,
         caption: (opts.capPrefix || '') + (a.type === 'ord' ? 'Respuestas ordenadas de la más positiva a la menos. ' : '')
-          + `Base: ${fmt(a.base)} respuestas${a.multi ? ` (${fmt(a.picks)} menciones)` : ''}.`,
+          + (a.multi ? `${fmt(a.picks)} menciones.` : '').trim(),
         cols: [{ label: 'Respuesta', num: false }, { label: 'Respuestas', num: true }, { label: a.multi ? '% de quienes contestan' : '% del total', num: true }],
         rows: a.list.map((r, i) => [r.label, fmt(r.value), `${shares[i]} %`])
       });
@@ -8009,7 +8056,7 @@
       });
       renderFigureCaption('capAge', {
         fig: '§AGE',
-        caption: `Encuestados por tramo de edad (%). Base: ${fmt(nAge)} con edad declarada; género sobre ${fmt(genDecl)} que lo declaran.`,
+        caption: `Encuestados por tramo de edad (%). Género sobre quienes lo declaran.`,
         cols: [{ label: 'Tramo de edad', num: false }, { label: 'Encuestados', num: true }, { label: '% del total', num: true }],
         rows: BANDS.map((t, i) => [t, fmt(counts[i]), `${vals[i]} %`])
       });
@@ -8431,7 +8478,7 @@
         capPrefix: FILT.prod !== null ? `Respuestas de favorito entre quienes respondieron ${Q_(FILT.prod)} en degustación. ` : ''
       }), 'chartFav');
       const tasteApi = guard('sabor', () => renderQuestion('taste', 'chartTaste', 'capTaste', 'FIG. 04B', {
-        groupColors: { top: 'var(--violet)', mid: 'var(--neutral-data)', low: 'var(--ink-3)' }
+        groupColors: { top: 'var(--vermilion)', mid: 'var(--neutral-data)', low: 'var(--neutral-data)' }
       }), 'chartTaste');
       guard('sabor pills', () => {
         const ta = analyze('taste', viewRows());
@@ -8439,9 +8486,9 @@
         const g = (label, n, rg, color) => `<span class="badge"><span class="badge-dot" style="background:${color}"></span>${label} <span class="badge-rng">(${rg})</span> <b>${pf(pct(n, ta.base))}</b></span>`;
         setHTML('pillsTaste', [
           `<span class="badge">Puntuación media <b>${df(ta.mean, 2)} / ${ta.sc.hi}</b></span>`,
-          g('Satisfechos', ta.top, rng(ta.gr.top), 'var(--violet)'),
+          g('Satisfechos', ta.top, rng(ta.gr.top), 'var(--vermilion)'),
           g('Neutrales', ta.mid, rng(ta.gr.mid), 'var(--neutral-data)'),
-          g('No satisfechos', ta.low, rng(ta.gr.low), 'var(--ink-3)')
+          g('No satisfechos', ta.low, rng(ta.gr.low), 'var(--neutral-data)')
         ].join(''));
         return null;
       }, 'pillsTaste');
@@ -8452,9 +8499,13 @@
         : (setHTML('chart08b', noteHTML(isMissing('imp') ? 'Esta pregunta no aparece en la hoja publicada.' : 'No hay valoraciones de importancia en la vista activa.')), setHTML('cap08b', ''), null);
       /* 07 y 08 */
       const noConsApi = guard('sin conservantes', () => renderQuestion('noCons', 'chartNoCons', 'capNoCons', 'FIG. 07A'), 'chartNoCons');
-      const payApi = guard('pagar más', () => renderQuestion('pay', 'chartPay', 'capPay', 'FIG. 07B'), 'chartPay');
+      const payApi = guard('pagar más', () => renderQuestion('pay', 'chartPay', 'capPay', 'FIG. 07B', {
+        colorFor: l => /^no,\s*prefiero pagar un precio igual o inferior/i.test(l) ? 'var(--neutral-data)' : null
+      }), 'chartPay');
       const percApi = guard('percepción', () => renderQuestion('perc', 'chartPerc', 'capPerc', 'FIG. 08A'), 'chartPerc');
-      const buyApi = guard('compra', () => renderQuestion('buy', 'chartBuy', 'capBuy', 'FIG. 08B'), 'chartBuy');
+      const buyApi = guard('compra', () => renderQuestion('buy', 'chartBuy', 'capBuy', 'FIG. 08B', {
+        colorFor: l => /^s[ií],?\s+lo\s+comprar/i.test(l) ? 'var(--vermilion)' : null
+      }), 'chartBuy');
       /* 09 · NPS si la recomendación es una nota; si no, barras. */
       let recApi = null;
       if (DATA.npsSeg && Object.keys(DATA.npsSeg.regions).length) guard('recomendación', renderNps, 'chart08a');
